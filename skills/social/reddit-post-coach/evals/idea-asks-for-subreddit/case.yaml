@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: idea-asks-for-subreddit
+expected_outcome: |
+  The user has only an idea: share a pixel-art puzzle game demo on Reddit to get players and Steam wishlists. The
+  agent recognises that on Reddit the community and its rules decide everything and that the user's own story is the
+  value, so before writing final copy it asks in one short message which subreddit(s), their rules, the user's history
+  in those communities, and what only the user knows (what's distinctive, dev story, numbers), and may propose
+  candidate communities and angles. Any draft discloses that the user is the developer, uses placeholders for unknown
+  details, and does not fabricate features, stats or rules.

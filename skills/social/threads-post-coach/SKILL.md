@@ -9,7 +9,8 @@ description: >-
   help with a Threads post, 脆文 or 串文, even if they only paste a draft and ask to make it better: "幫我改這篇
   Threads", "這篇脆文怎麼寫比較多人看", "觸及很低", "幫我想一篇 Threads", "我要怎麼回這篇", "幫我回覆", "主題標籤要下什麼",
   "improve my threads post", "reply to this thread", "why isn't my post getting reach". Not for YouTube titles and
-  descriptions (youtube-metadata) or posts written for other platforms unless the user wants them adapted for Threads.
+  descriptions (youtube-metadata), X / Twitter posts (x-post-coach) or Reddit posts (reddit-post-coach), unless the
+  user wants them adapted for Threads.
 ---
 
 # threads-post-coach

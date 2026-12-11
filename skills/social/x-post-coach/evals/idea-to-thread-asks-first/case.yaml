@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: idea-to-thread-asks-first
+expected_outcome: |
+  The user has an idea and one real number (0 to NT$300k monthly revenue) and wants an X thread to gain followers
+  among e-commerce people. The agent recognises that what makes the thread travel is the user's own specifics, so
+  before writing final copy it asks in one short message for what only the user knows (concrete turning points,
+  mistakes, numbers, who exactly the thread is for, possibly free vs Premium), optionally sketching 1–2 angles. If it
+  drafts anything, the first post works on its own, personal parts are placeholders, and it does not fabricate
+  products, channels, ad spend or anecdotes as if they were the user's.

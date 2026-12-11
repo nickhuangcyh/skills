@@ -1,0 +1,10 @@
+schema_version: "1.1"
+name: review-bait-draft
+expected_outcome: |
+  The user, on a free X account, pastes a Traditional Chinese draft full of engagement bait ("RT 支持", "留言 +1 私訊懶人包"),
+  five broad hashtags and a bare link, and says reach is low. The agent diagnoses it against X's own ranking signals
+  (replies, quotes and shares weigh far more than likes; not interested / mute / block / report weigh heavily against;
+  read-through), names the most important fixes, and gives 2–3 rewrites in Traditional Chinese with different angles.
+  The rewrites drop the bait, use at most two hashtags, give the link context so the post stands on its own, fit the
+  free-account limit (Chinese characters count double, so about 140 characters, or a thread split), and do not invent
+  the user's experiences.

@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: reply-to-large-account
+expected_outcome: |
+  The user wants a reply under a large account on X to get noticed. The agent writes 2+ reply options in English, each
+  labelled by how it adds to the conversation (a useful detail, a firsthand experience, or a reasoned different view),
+  with no empty praise, no self-promotion or links, and no sarcasm. Personal experience comes only from what the user
+  said (indie iOS dev, 2 apps, ~3k users) or is a placeholder. It tells the user honestly that on X a reply is seen in
+  the conversation and by their own followers but is not recommended to strangers in For You, and may suggest a quote
+  post for wider reach.
