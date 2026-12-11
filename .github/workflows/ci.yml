@@ -1,0 +1,21 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: SKILL.md files are valid
+        run: python3 tools/validate_skills.py
+      - name: Skills are discoverable by npx skills
+        run: |
+          npx -y skills add ./ --list 2>&1 | tee skills-list.txt
+          if grep -q SKILLS_SKILL_SKIPPED skills-list.txt; then
+            echo "::error::npx skills skipped a SKILL.md it could not parse (see above)"
+            exit 1
+          fi

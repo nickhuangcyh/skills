@@ -1,0 +1,30 @@
+{
+  "name": "nickhuangcyh-skills",
+  "owner": {
+    "name": "Nick Huang",
+    "url": "https://github.com/nickhuangcyh"
+  },
+  "metadata": {
+    "description": "Nick Huang's agent skills, grouped by category. The vlog editor lives in nickhuangcyh/cutmatic."
+  },
+  "plugins": [
+    {
+      "name": "finance-skills",
+      "description": "Finance analysis skills, such as share buyback analysis.",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/finance/buyback-analyzer"
+      ]
+    },
+    {
+      "name": "social-skills",
+      "description": "Social media writing skills, such as coaching Threads posts and replies from Meta's own account of how Threads recommends posts.",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/social/threads-post-coach"
+      ]
+    }
+  ]
+}

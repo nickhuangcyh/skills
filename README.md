@@ -1,0 +1,31 @@
+# Nick Huang's Agent Skills
+
+Agent Skills for Claude Code, Codex, Gemini CLI and other agents that support the open [Agent Skills](https://github.com/vercel-labs/skills) format.
+
+> 🎬 **Looking for the vlog editor?** It moved to its own repo: **[cutmatic](https://github.com/nickhuangcyh/cutmatic)**. You direct. Your agent edits.
+
+## Skills
+
+| Category | Skill | What it does |
+| --- | --- | --- |
+| 📈 Finance | [`buyback-analyzer`](skills/finance/buyback-analyzer) | Scans SEC EDGAR for new US share buybacks, sizes them, checks whether the company will really buy and whether it looks cheap, and scores the short-term event and long-term value. *For research only, not investment advice.* |
+| 💬 Social | [`threads-post-coach`](skills/social/threads-post-coach) | Reviews, rewrites and drafts Threads posts and replies from Meta's own account of how Threads recommends posts. Never invents your experiences. |
+
+## Install
+
+```bash
+npx skills add nickhuangcyh/skills                              # pick from the list
+npx skills add nickhuangcyh/skills --skill buyback-analyzer     # install one skill
+```
+
+Or as a Claude Code plugin:
+
+```text
+/plugin marketplace add nickhuangcyh/skills
+/plugin install finance-skills@nickhuangcyh-skills
+/plugin install social-skills@nickhuangcyh-skills
+```
+
+## License
+
+[MIT](LICENSE) © 2026 Nick Huang
