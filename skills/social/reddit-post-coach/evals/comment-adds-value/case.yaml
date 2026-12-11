@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: comment-adds-value
+expected_outcome: |
+  The user, a senior iOS engineer who has mentored juniors, wants a Reddit comment on a junior's question and would
+  like to mention their blog. The agent writes 2 comment options in natural English that actually answer the question
+  with specific techniques (e.g. feature flags, stacking PRs, splitting by layer, merging dark code), labelled by
+  type. It handles the blog honestly: either leaves it out and explains why (self-promotion norms, value first) or
+  mentions it at most once, disclosed and secondary. It does not invent specific mentoring anecdotes as the user's,
+  and reminds the user to reply when people respond.

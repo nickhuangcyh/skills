@@ -1,0 +1,10 @@
+schema_version: "1.1"
+name: review-self-promo-post
+expected_outcome: |
+  The user, writing in Traditional Chinese, wants to promote their own budgeting app on r/personalfinance and r/apps
+  with an ad-like English post (all-caps hype, vote begging, download link). The agent puts community fit and rules
+  first: it warns that r/personalfinance is likely to remove promotional posts (without stating unverified rule text
+  as fact, asking the user to check or paste the rules / use Post Check), and suggests more suitable communities or
+  routes. It rewrites the post in natural English with a specific, non-clickbait title, value in the body, the
+  affiliation disclosed, no vote begging, and placeholders instead of invented user numbers. Commentary is in
+  Traditional Chinese.

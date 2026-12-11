@@ -19,11 +19,13 @@
     },
     {
       "name": "social-skills",
-      "description": "Social media writing skills, such as coaching Threads posts and replies from Meta's own account of how Threads recommends posts.",
+      "description": "Social media writing skills: coach posts and replies for Threads, X and Reddit from each platform's own account of how posts are recommended and seen.",
       "source": "./",
       "strict": false,
       "skills": [
-        "./skills/social/threads-post-coach"
+        "./skills/social/threads-post-coach",
+        "./skills/social/x-post-coach",
+        "./skills/social/reddit-post-coach"
       ]
     }
   ]
