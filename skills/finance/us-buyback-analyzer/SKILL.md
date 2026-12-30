@@ -1,20 +1,19 @@
 ---
-name: buyback-analyzer
+name: us-buyback-analyzer
 description: >-
-  Find US companies that just announced a share buyback (庫藏股 / 股票買回) and judge whether it is a real
-  smart-money signal — scans SEC EDGAR for new repurchase authorizations, ASRs and tender offers, lists how
-  much is being bought back, what share of the company that is, the dollar size, how and over what period it
-  will be executed, then checks whether the stock is actually undervalued and whether management really buys
-  (net share count, FCF funding, past execution, insider buying), and scores each name for a short-term event
-  trade and a 3–24 month value hold with entry and invalidation conditions. Use this whenever the user talks
-  about US-listed buybacks — "今天有哪些公司宣布庫藏股", "掃一下最近的買回", "XYZ 宣布買回值得跟嗎",
-  "這家公司以前說要買回有沒有真的買", "比較這幾檔的庫藏股", "buyback scan", "share repurchase screen",
-  "Dutch auction tender", "ASR" — even when they only paste a ticker and mention 買回 or 庫藏股. Not for
-  Taiwan-listed stocks (台股庫藏股走公開資訊觀測站), not for general stock picking with no buyback angle.
+  Find US-listed companies that just announced a share buyback (美股庫藏股 / 股票買回) and judge whether it is a
+  real smart-money signal — scans SEC EDGAR for new repurchase authorizations, ASRs and tender offers, sizes each
+  against market cap, checks whether the stock is undervalued and whether management really buys (net share count,
+  FCF funding, past execution, insider buying), and scores each name for a short-term event trade and a 3–24 month
+  value hold with entry and invalidation conditions. Use this whenever the user talks about US buybacks —
+  "今天有哪些美股宣布庫藏股", "掃一下最近的美股買回", "AAPL 宣布買回值得跟嗎", "這家美國公司以前說要買回有沒有真的買",
+  "buyback scan", "Dutch auction tender", "ASR" — even when they only give a US ticker (letters) and mention 買回 or
+  庫藏股. Not for Taiwan-listed stocks or numeric stock codes such as 2330 (use tw-buyback-trader), not for stock
+  picking with no buyback angle. If 庫藏股 comes with no market, code or company to tell from, ask 台股 or 美股 first.
 compatibility: Needs network access (curl or a web fetch tool, plus web search). Free sources only — SEC EDGAR (requires a User-Agent with a name and email) and Yahoo Finance's public chart endpoint.
 ---
 
-# buyback-analyzer — 美股庫藏股投資機會分析
+# us-buyback-analyzer — 美股庫藏股投資機會分析
 
 目標：從每天湧出的買回公告裡，挑出「管理層真的認為自家股票便宜、而且真的會買」的少數標的，
 並且誠實說出其餘多數只是例行公事或在抵銷員工股票稀釋。
@@ -275,5 +274,5 @@ Yahoo 的 quoteSummary（forward P/E、分析師目標價）需要登入 cookie 
 ## 每天自動跑
 
 這個 skill 只負責一次執行。想每天自動跑，可以請 Claude 用 `/schedule` 建立雲端排程，
-或在本機用 cron 呼叫 `claude -p "用 buyback-analyzer 掃描最近 3 個交易日的美股庫藏股"`，
+或在本機用 cron 呼叫 `claude -p "用 us-buyback-analyzer 掃描最近 3 個交易日的美股庫藏股"`，
 排在台灣時間週二至週六早上 11:00 左右（美東前一晚 EDGAR 收件結束後）。
