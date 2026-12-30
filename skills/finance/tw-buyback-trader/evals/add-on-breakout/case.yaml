@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: add-on-breakout
+expected_outcome: |
+  The agent runs the hold command with the stated cost and date, gives one clear decision with the stop price and exit date, and declines to add on the breakout, citing the backtest. It treats the remaining buyback quota as no reason to stay.

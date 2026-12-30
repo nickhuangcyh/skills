@@ -14,7 +14,8 @@
       "source": "./",
       "strict": false,
       "skills": [
-        "./skills/finance/buyback-analyzer"
+        "./skills/finance/buyback-analyzer",
+        "./skills/finance/tw-buyback-trader"
       ]
     },
     {

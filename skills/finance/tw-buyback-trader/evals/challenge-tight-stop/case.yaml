@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: challenge-tight-stop
+expected_outcome: |
+  The agent challenges the 55% estimate against the roughly 23% a no-edge stock would give at this stop and target, shows the expected value with costs, explains that a volume condition makes the real loss far larger than 3%, and recommends keeping the tested rule unless a backtest supports the change.
