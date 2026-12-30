@@ -8,7 +8,7 @@ description: >-
   "今天有哪些台股庫藏股可以買", "2330 庫藏股能進場嗎", "庫藏股快到期要不要賣", "要加碼還是減碼", "突破了要追嗎", pastes 分點進出 or
   K-line screenshots of a Taiwan stock buying back shares, asks about 執行率, 買回期間, 轉讓員工 or 註銷, or wants 勝率 /
   風報比 / 期望值 for such a trade, even if they only give a numeric stock code and say 庫藏股. Not for US-listed
-  stocks or letter tickers such as AAPL (use us-buyback-analyzer), not for Taiwan stock picking with no buyback.
+  stocks or letter tickers such as AAPL (use us-buyback-trader), not for Taiwan stock picking with no buyback.
   If 庫藏股 comes with no market, code or company to tell from, ask 台股 or 美股 first.
 compatibility: Needs Python 3.9+, curl and network access. Free sources only (MOPS, TWSE holiday calendar, Yahoo Finance).
 ---
