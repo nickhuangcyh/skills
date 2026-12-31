@@ -8,7 +8,7 @@ Agent Skills for Claude Code, Codex, Gemini CLI and other agents that support th
 
 | Category | Skill | What it does |
 | --- | --- | --- |
-| 📈 Finance | [`us-buyback-analyzer`](skills/finance/us-buyback-analyzer) | Scans SEC EDGAR for new US share buybacks, sizes them, checks whether the company will really buy and whether it looks cheap, and scores the short-term event and long-term value. *For research only, not investment advice.* |
+| 📈 Finance | [`us-buyback-trader`](skills/finance/us-buyback-trader) | Checks US share buybacks against a backtest of SEC filings since 2017 and explains why the announcement is not a reason to buy: no type passed its tests, so it gives no buy plans. Scans EDGAR, explains tender offers and the 30% withholding risk for non-US holders, and logs paper trades. Includes the backtest. *For research only, not investment advice.* |
 | 📈 Finance | [`tw-buyback-trader`](skills/finance/tw-buyback-trader) | Finds and manages short event trades on Taiwan-listed share buybacks (台股庫藏股) with rules backtested on 957 cases since 2021: scans MOPS, grades each window, sets size, stop and exit date, and compares choices by expected value. Includes the backtest. *For research only, not investment advice.* |
 | 💬 Social | [`threads-post-coach`](skills/social/threads-post-coach) | Reviews, rewrites and drafts Threads posts and replies from Meta's own account of how Threads recommends posts. Never invents your experiences. |
 | 💬 Social | [`x-post-coach`](skills/social/x-post-coach) | Reviews, rewrites and drafts X (Twitter) posts, threads, replies and quotes from X's open-source ranking code and Help Center. Checks the 280-character limit (Chinese counts double), links and hashtags. Never invents your experiences. |
@@ -18,7 +18,7 @@ Agent Skills for Claude Code, Codex, Gemini CLI and other agents that support th
 
 ```bash
 npx skills add nickhuangcyh/skills                              # pick from the list
-npx skills add nickhuangcyh/skills --skill us-buyback-analyzer  # install one skill
+npx skills add nickhuangcyh/skills --skill us-buyback-trader    # install one skill
 ```
 
 Or as a Claude Code plugin:
