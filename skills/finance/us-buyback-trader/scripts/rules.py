@@ -1,4 +1,4 @@
-"""The trading rules. The live tool and the backtest both import this file, so they cannot drift apart."""
+"""Event definitions and exit rules. No class earns a buy plan: see references/evidence.md. The live tool and the backtest both import this file, so they cannot drift apart."""
 from __future__ import annotations
 
 import math
@@ -7,12 +7,8 @@ from datetime import date, timedelta
 MIN_PRICE, MIN_ADV, MIN_CAP = 3.0, 1e6, 1e8   # USD: price, 20-day average turnover, market cap
 BIG, FALL = 0.05, -0.15   # authorization / market cap; 60-session return up to the filing date
 MAX_SIZE = 1.0            # an "authorization" above the whole market cap is bad data
-ENTRY_SESSIONS = 1        # buy at the first open after the filing date; a day later the edge is no longer reliable
-HOLD = 20                 # sessions, entry day included
-STOP = 12.0               # closing loss that exits at the next open
-STOP_REAL = 14.9          # average loss booked when that stop fired in the backtest
-B_FACTOR = 0.5            # trial rule: half risk
-DAILY_SHARE = 0.01        # our share of average daily turnover
+HOLD = 20                 # sessions, entry day included; discipline for open positions, not a proven edge
+STOP = 12.0               # closing loss that exits at the next open; same caveat
 
 
 class Series:
@@ -98,7 +94,7 @@ def tradable(s, i, f):
 
 
 def classify(e, f):
-    """Event class. `fallen` = big authorization after a fall, the only class with a trade plan."""
+    """Event class. `fallen` = big authorization after a fall, whose apparent edge failed on unseen filings."""
     if e["kind"] == "auth" and BIG <= (f["size"] or 0) <= MAX_SIZE and (f["prior"] or 0) <= FALL:
         return "fallen"
     return e["kind"]

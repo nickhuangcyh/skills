@@ -2,7 +2,7 @@
 """Re-run the evidence behind this skill. The first run downloads ~500 MB over 20-40 minutes; later runs read the cache.
 
   backtest.py --cache DIR                     locked test: one primary hold per event class
-  backtest.py --cache DIR --hold 20           the rule the skill trades (`fallen` line)
+  backtest.py --cache DIR --hold 20           the rule found afterwards, since withdrawn (`fallen` line)
   backtest.py --cache DIR --hold 20 --stop 12 --delay 2     with the closing stop, entering a day late
 """
 from __future__ import annotations
@@ -21,7 +21,7 @@ import edgar
 from rules import MIN_ADV, MIN_PRICE, Series, classify, features, tradable
 
 KINDS = ("tender", "asr", "auth")
-# Locked before any return was computed. `fallen` failed at 120; the 20-session rule was found afterwards (--hold 20).
+# Locked before any return was computed. `fallen` failed at 120; the 20-session rule found afterwards failed on unseen filings.
 PRIMARY = {"tender": None, "asr": 20, "auth": 20, "fallen": 120}   # None = to the offer's expiry
 SPLIT = date(2023, 1, 1)
 
@@ -161,7 +161,10 @@ def main():
     p.add_argument("--stop", type=float, default=0.0, help="closing loss %% that exits at the next open")
     p.add_argument("--delay", type=int, default=1, help="sessions after the filing date to buy, 1 = next open")
     p.add_argument("--cost", type=float, default=0.5, help="round-trip cost in %%")
+    p.add_argument("--first-wording", action="store_true", help="only the search wording of the first sample; use a separate --cache")
     a = p.parse_args()
+    if a.first_wording:
+        edgar.QUERIES["auth"] = edgar.QUERIES["auth"][:2]
     evs, fr, px, failed = load(a.cache, a.first, a.last)
     z, lost = simulate(evs, fr, px, a.hold, a.stop, a.cost, a.delay)
     print(f"events {len(evs)}, documents failed {failed}, traded {len(z)}, not traded {lost}")

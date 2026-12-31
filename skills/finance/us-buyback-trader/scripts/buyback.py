@@ -1,13 +1,12 @@
 #!/usr/bin/env python3
-"""US share-buyback event trades. Stdlib + curl only. Rules: rules.py, evidence: references/evidence.md
+"""US share-buyback events: what was announced and why it is not a reason to buy. Stdlib + curl only. Rules: rules.py, evidence: references/evidence.md
 
-  scan [--days 5]                         new authorizations, ASRs and tender offers, graded
-  check TICKER [--days 120]               latest buyback events of one company, with the reasons for the grade
-  plan TICKER --capital USD [--risk 1]    shares, stop, exit date, planned loss (grade B only)
+  scan [--days 5]                         new authorizations, ASRs and tender offers
+  check TICKER [--days 120]               latest buyback events of one company, with the reasons
   hold TICKER --entry-price P --entry-date YYYY-MM-DD [--shares N]
   log add TICKER --entry-price P --entry-date D --shares N [--paper]
   log close TICKER --exit-price P --exit-date D
-  log                                     trial record and what it says so far
+  log                                     trade record and what it says so far
 
 Add --json for machine-readable output.
 """
@@ -27,7 +26,7 @@ from zoneinfo import ZoneInfo
 
 import edgar
 from edgar import die
-from rules import (B_FACTOR, BIG, DAILY_SHARE, ENTRY_SESSIONS, FALL, HOLD, MAX_SIZE, STOP, STOP_REAL, Series, classify, features, tradable)
+from rules import HOLD, MAX_SIZE, STOP, Series, classify, features, tradable
 
 NY = ZoneInfo("America/New_York")
 CACHE = Path.home() / ".cache/us-buyback-trader"
@@ -125,11 +124,11 @@ def series(ticker, done, first=None):
     return Series([[str(b["date"]), b["open"], b["close"], b["raw"], b["turnover"]] for b in rows]) if len(rows) > 21 else None
 
 
-def judge(e, s, fr, done, nxt):
-    """Grade one event. B = the trial rule; C = no new entry."""
+def judge(e, s, fr):
+    """Describe one event. Every class is C: none showed an edge that held up on unseen filings."""
     filed = date.fromisoformat(e["filed"])
     r = {k: e.get(k) for k in ("ticker", "name", "filed", "amount", "url", "low", "high", "expiry", "withhold30", "odd_lot")}
-    r.update(grade="C", trade=False, entry_by=None)
+    r.update(grade="C")
     why = []
     if e["kind"] == "tender":
         why.append("要約類回測區間跨過 0，2023 年後為負")
@@ -140,10 +139,8 @@ def judge(e, s, fr, done, nxt):
         return {**r, "kind": e["kind"], "why": why + ["沒有可用股價，無法評級"]}
     f = features(e, s, i, fr)
     kind = classify(e, f)
-    window = sessions_after(filed, ENTRY_SESSIONS)
-    pending = done < filed and is_session(filed)
     r.update(kind=kind, cap=f["cap"], amount=f["amount"], size_pct=f["size"] and round(f["size"] * 100, 1), prior60_pct=None if f["prior"] is None else round(f["prior"] * 100, 1),
-             price=round(s.raw[-1], 2), price_date=s.d[-1], adv=round(s.adv[-1]), entry_by=window[-1], provisional=pending)
+             price=round(s.raw[-1], 2), price_date=s.d[-1], adv=round(s.adv[-1]))
     if kind == "asr":
         why.append("ASR 回測沒有超額報酬")
     elif kind == "auth":
@@ -151,22 +148,11 @@ def judge(e, s, fr, done, nxt):
             why.append("金額或市值未取得，無法判斷規模")
         elif f["size"] > MAX_SIZE:
             why.append("授權金額大於市值，資料可能有誤，請看原文")
-        elif f["size"] < BIG:
-            why.append(f"授權只占市值 {f['size'] * 100:.2f}%（要 ≥ {BIG * 100:.0f}%）")
-        if f["prior"] is None or f["prior"] > FALL:
-            why.append("上市未滿 60 日" if f["prior"] is None else f"公告前 60 日 {f['prior'] * 100:+.0f}%（要 ≤ {FALL * 100:.0f}%）")
+        why.append("一般授權回測沒有超額報酬")
+    elif kind == "fallen":
+        why.append("大跌後大額授權原本看似有效，換成沒看過的案件後平均超額 −0.75%")
     if not tradable(s, i, f):
         why.append("股價、成交額或市值太小")
-    late = nxt > window[-1]
-    r["too_late"] = late
-    if kind == "fallen" and not why:
-        if late:
-            why.append(f"已過進場期限 {window[-1]}")
-        else:
-            r.update(grade="B", trade=True)
-            why.append(f"授權占市值 {f['size'] * 100:.1f}%，公告前 60 日 {f['prior'] * 100:+.0f}%")
-            if pending:
-                why.append("公告日還沒收盤，收盤後要重跑確認")
     return {**r, "why": why}
 
 
@@ -182,7 +168,7 @@ def collect(d1, d2, cik=None, kinds=("auth", "asr", "tender")):
     return out, bad
 
 
-def graded(evs, done, nxt):
+def graded(evs, done):
     if not evs:
         return []
     names = {int(k): v for k, v in disk("tickers.json", edgar.tickers).items()}
@@ -192,7 +178,7 @@ def graded(evs, done, nxt):
     with ThreadPoolExecutor(6) as ex:
         first = min(date.fromisoformat(e["filed"]) for e in evs)
         ss = dict(ex.map(lambda t: (t, series(t, done, min(first, done - timedelta(days=60)))), {e["ticker"] for e in evs if e["ticker"]}))
-    return [judge(e, ss.get(e["ticker"]), fr, done, nxt) for e in evs]
+    return [judge(e, ss.get(e["ticker"]), fr) for e in evs]
 
 
 def usd(v):
@@ -203,8 +189,8 @@ def pct(v):
     return "未取得" if v is None else f"{v}%"
 
 
-def head(done, nxt, bad):
-    print(f"紐約時間 {datetime.now(NY):%Y-%m-%d %H:%M}，股價到 {done} 收盤，下一個可買的開盤是 {nxt}")
+def head(done, bad):
+    print(f"紐約時間 {datetime.now(NY):%Y-%m-%d %H:%M}，最近收盤日 {done}（股價來源可能晚一天更新）")
     if bad:
         print(f"警告：{len(bad)} 份文件抓取失敗，清單可能不完整")
 
@@ -213,19 +199,16 @@ def head(done, nxt, bad):
 def cmd_scan(a):
     today, done, nxt = clock()
     evs, bad = collect(today - timedelta(days=a.days), today)
-    rs = sorted(graded(evs, done, nxt), key=lambda r: (r["grade"], -(r.get("size_pct") or 0)))
+    rs = sorted(graded(evs, done), key=lambda r: -(r.get("size_pct") or 0))
     if a.json:
-        return dict(asof=done, next_open=nxt, failed_documents=len(bad), events=rs)
-    head(done, nxt, bad)
-    b = [r for r in rs if r["trade"]]
-    print(f"{a.days} 天內 {len(rs)} 件，還在進場期限內 {sum(r.get('too_late') is False for r in rs)} 件，可進場（B 級試行）{len(b)} 件")
-    for r in b + [r for r in rs if not r["trade"]][:a.show]:
-        print(f"{r['grade']} {r['ticker'] or '—':6} {r['name'][:26]:26} {KIND[r['kind']]} {r['filed']} {usd(r['amount']):>8} "
-              f"占市值 {pct(r.get('size_pct'))} 前60日 {pct(r.get('prior60_pct'))} | {'' if r['trade'] else '[已過期限] ' if r.get('too_late') else '[期限內] '}{'；'.join(r['why'])}")
-        if r["trade"]:
-            print(f"    最晚 {r['entry_by']} 進場  原文 {r['url']}")
-    if len(rs) - len(b) > a.show:
-        print(f"（另有 {len(rs) - len(b) - a.show} 件 C 級未列出，用 --show 增加）")
+        return dict(asof=done, failed_documents=len(bad), events=rs)
+    head(done, bad)
+    print(f"{a.days} 天內 {len(rs)} 件，全部 C 級：沒有任何類型通過回測，不構成買進理由")
+    for r in rs[:a.show]:
+        print(f"{r['ticker'] or '—':6} {r['name'][:26]:26} {KIND[r['kind']]} {r['filed']} {usd(r['amount']):>8} "
+              f"占市值 {pct(r.get('size_pct'))} 前60日 {pct(r.get('prior60_pct'))} | {'；'.join(r['why'])}")
+    if len(rs) > a.show:
+        print(f"（另有 {len(rs) - a.show} 件未列出，用 --show 增加）")
 
 
 def lookup(ticker, days):
@@ -239,61 +222,25 @@ def lookup(ticker, days):
     if cik is None:
         die(f"{ticker} is not in SEC's ticker list (Taiwan stocks: use tw-buyback-trader)")
     evs, bad = collect(today - timedelta(days=days), today, cik)
-    rs = graded(evs, done, nxt)
+    rs = graded(evs, done)
     for r in rs:
         r["ticker"] = ticker
-    return sorted(rs, key=lambda r: r["filed"], reverse=True), done, nxt, bad
+    return sorted(rs, key=lambda r: r["filed"], reverse=True), done, bad
 
 
 def cmd_check(a):
-    rs, done, nxt, bad = lookup(a.ticker, a.days)
+    rs, done, bad = lookup(a.ticker, a.days)
     if a.json:
-        return dict(asof=done, next_open=nxt, failed_documents=len(bad), events=rs)
-    head(done, nxt, bad)
+        return dict(asof=done, failed_documents=len(bad), events=rs)
+    head(done, bad)
     if not rs:
         print(f"{a.ticker.upper()}：{a.days} 天內沒有找到新的買回公告（只查 8-K 與要約文件，外國公司的 6-K 不在範圍）")
     for r in rs:
-        print(f"\n{r['grade']} 級  {r['name']}  {KIND[r['kind']]}  公告 {r['filed']}")
+        print(f"\nC 級  {r['name']}  {KIND[r['kind']]}  公告 {r['filed']}")
         print(f"  金額 {usd(r['amount'])}  市值 {usd(r.get('cap'))}  占比 {pct(r.get('size_pct'))}  公告前 60 日 {pct(r.get('prior60_pct'))}  現價 {r.get('price') or '未取得'}（{r.get('price_date') or '—'}）")
         if r["low"]:
             print(f"  要約價 {r['low']}–{r['high']}  截止 {r['expiry'] or '未取得'}{'  有 odd lot 優先條款' if r['odd_lot'] else ''}")
         print(f"  理由 {'；'.join(r['why'])}\n  原文 {r['url']}")
-
-
-def size(r, capital, risk, cost):
-    loss = STOP_REAL + cost
-    by_risk = capital * risk / 100 * B_FACTOR / (loss / 100)
-    amount = min(by_risk, r["adv"] * DAILY_SHARE, capital)
-    n = int(amount // r["price"])
-    return dict(shares=n, amount=round(n * r["price"], 2), pct_of_capital=round(n * r["price"] / capital * 100, 1),
-                stop_price=round(r["price"] * (1 - STOP / 100), 2), planned_loss=round(n * r["price"] * loss / 100, 2),
-                planned_loss_pct=loss, max_loss_note="跳空可能虧更多；回測中觸發停損最差一成虧 17% 以上")
-
-
-def cmd_plan(a):
-    rs, done, nxt, bad = lookup(a.ticker, 15)
-    r = next((r for r in rs if r["trade"]), None)
-    if not r:
-        why = "；".join(rs[0]["why"]) if rs else "15 天內沒有找到新的買回公告"
-        why += f"。若出現 B 級，每筆最多約投入 ${a.capital * a.risk / 100 * B_FACTOR / ((STOP_REAL + a.cost) / 100):,.0f}"
-        if a.json:
-            return dict(trade=False, why=why)
-        return print(f"{a.ticker.upper()}：C 級，不給買進計畫。{why}")
-    s = size(r, a.capital, a.risk, a.cost)
-    exits = sessions_after(nxt, HOLD - 1)[-1]
-    out = dict(trade=True, event=r, **s, buy_on=nxt, entry_by=r["entry_by"], exit_on=exits)
-    if a.json:
-        return out
-    head(done, nxt, bad)
-    if not s["shares"]:
-        return print(f"B 級，但依虧損上限買不到 1 股（股價 {r['price']}）。不放大風險就不做。")
-    print(f"""{r['ticker']} {r['name']}  B 級試行，部位已減半  {'；'.join(r['why'])}
-買進      {s['shares']} 股，約 ${s['amount']:,.0f}（資金的 {s['pct_of_capital']}%），{nxt} 開盤，限價參考 {r['price']}（{r['price_date']} 收盤）
-期限      最晚 {r['entry_by']} 買到，買不到就放棄
-停損      收盤 ≤ 成交價 ×{1 - STOP / 100:.2f}（以參考價算 {s['stop_price']}），隔日開盤賣
-出場      {exits} 收盤前（{nxt} 進場算起第 {HOLD} 個交易日）
-計畫虧損  ${s['planned_loss']:,.0f}（{s['planned_loss_pct']:.1f}%，含平均跳空與成本）；{s['max_loss_note']}
-原文      {r['url']}""")
 
 
 def cmd_hold(a):
@@ -368,10 +315,10 @@ def cmd_log(a):
                 ex.append((float(r["exit_price"]) / float(r["entry_price"]) - 1) * 100 - a.cost - (y["close"] / x["open"] - 1) * 100)
     out = dict(file=str(LOG), open=len(rows) - len(closed), closed=len(closed), needed=TRIAL, mean_excess_vs_iwm_pct=round(sum(ex) / len(ex), 2) if ex else None)
     if len(ex) < TRIAL:
-        out["verdict"] = f"試行中，還差 {TRIAL - len(ex)} 筆；樣本不足時不要依平均值改規則"
+        out["verdict"] = f"樣本不足，還差 {TRIAL - len(ex)} 筆；不要依目前平均下結論"
     else:
         m, se = sum(ex) / len(ex), st.stdev(ex) / len(ex) ** .5
-        out["verdict"] = "平均超額 ≤ 0：停用這條規則" if m <= 0 else "95% 區間下限 > 0：可以考慮升 A" if m - 2 * se > 0 else "平均為正但仍可能是運氣：維持 B，繼續記錄"
+        out["verdict"] = "平均超額 ≤ 0：這個做法沒有優勢" if m <= 0 else "95% 區間下限 > 0：值得用新案件再驗證一次" if m - 2 * se > 0 else "平均為正，但仍可能是運氣"
     if a.json:
         return {**out, "trades": rows}
     for r in rows:
@@ -395,8 +342,6 @@ def main():
     s = p.add_subparsers(dest="cmd", required=True)
     x = s.add_parser("scan", parents=[c]); x.add_argument("--days", type=int, default=5); x.add_argument("--show", type=int, default=8); x.set_defaults(f=cmd_scan)
     x = s.add_parser("check", parents=[c]); x.add_argument("ticker"); x.add_argument("--days", type=int, default=120); x.set_defaults(f=cmd_check)
-    x = s.add_parser("plan", parents=[c]); x.add_argument("ticker"); x.add_argument("--capital", type=positive, required=True, help="total capital in USD")
-    x.add_argument("--risk", type=positive, default=1.0, help="max loss as %% of capital before the B-grade halving"); x.set_defaults(f=cmd_plan)
     x = s.add_parser("hold", parents=[c]); x.add_argument("ticker"); x.add_argument("--entry-price", type=positive, required=True)
     x.add_argument("--entry-date", type=date.fromisoformat, required=True); x.add_argument("--shares", type=positive); x.set_defaults(f=cmd_hold)
     x = s.add_parser("log", parents=[c]); x.add_argument("what", nargs="?", choices=("list", "add", "close"), default="list"); x.add_argument("ticker", nargs="?")
