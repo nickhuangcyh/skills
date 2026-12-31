@@ -1,4 +1,0 @@
-schema_version: "1.1"
-name: scan-with-budget
-expected_outcome: |
-  The agent runs the bundled scan on live MOPS data, reports only the windows the rules grade A or B (or plainly says there are none), and for any tradeable one gives size, stop, exit date and planned loss for NT$500,000. It fits the plan to someone who can only check in the evening and does not pad the answer with ungraded picks.

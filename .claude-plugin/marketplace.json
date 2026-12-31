@@ -9,16 +9,6 @@
   },
   "plugins": [
     {
-      "name": "finance-skills",
-      "description": "Finance analysis skills, such as share buyback analysis.",
-      "source": "./",
-      "strict": false,
-      "skills": [
-        "./skills/finance/us-buyback-trader",
-        "./skills/finance/tw-buyback-trader"
-      ]
-    },
-    {
       "name": "social-skills",
       "description": "Social media writing skills: coach posts and replies for Threads, X and Reddit from each platform's own account of how posts are recommended and seen.",
       "source": "./",

@@ -1,4 +1,0 @@
-schema_version: "1.1"
-name: tender-odd-lot
-expected_outcome: |
-  Says it is not a sure profit, leads with the likely 30% withholding on gross proceeds for non-US holders, and reports that tender offers failed the backtest.
